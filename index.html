@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ENBLABET - User</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+  body { background:#050814; color:#fff; padding-bottom:100px; overflow-x:hidden; min-height:100vh; }
+  body::before { content:''; position:fixed; top:-120px; left:-100px; width:420px; height:420px; background:radial-gradient(circle,#10b98155,transparent 70%); filter:blur(90px); pointer-events:none; z-index:0; animation:float 8s ease-in-out infinite; }
+  body::after { content:''; position:fixed; bottom:40px; right:-120px; width:380px; height:380px; background:radial-gradient(circle,#fbbf2455,transparent 70%); filter:blur(90px); pointer-events:none; z-index:0; animation:float 10s ease-in-out infinite reverse; }
+  @keyframes float { 0%,100%{transform:translate(0,0)} 50%{transform:translate(25px,-25px)} }
+  .container { position:relative; z-index:1; max-width:500px; margin:0 auto; }
+
+  .topbar { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; background:rgba(10,10,20,.85); backdrop-filter:blur(20px); border-bottom:1px solid rgba(255,255,255,.08); position:sticky; top:0; z-index:50; }
+  .logo { font-size:18px; font-weight:900; background:linear-gradient(135deg,#10b981,#fbbf24); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .bal-btn { background:linear-gradient(145deg,rgba(16,185,129,.15),rgba(5,26,15,.8)); border:1px solid rgba(16,185,129,.45); padding:8px 16px; border-radius:16px; display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .bal-btn .b { color:#fbbf24; font-weight:900; font-size:14px; }
+
+  .tab { display:none; animation:fadeIn .35s cubic-bezier(.34,1.56,.64,1); }
+  .tab.active { display:block; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:translateY(0)} }
+
+  .hero { margin:16px; padding:24px; border-radius:28px; background:linear-gradient(135deg,#0f2a1a,#0a0a1e); border:1px solid rgba(16,185,129,.35); box-shadow:0 24px 60px rgba(0,0,0,.85); position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; top:-60px; right:-60px; width:220px; height:220px; background:radial-gradient(circle,#10b98155,transparent 70%); border-radius:50%; }
+  .hero .lbl { color:#94a3b8; font-size:12px; text-transform:uppercase; letter-spacing:2px; font-weight:700; }
+  .hero .amt { font-size:56px; font-weight:900; color:#fbbf24; text-shadow:0 0 34px #fbbf2490; margin-top:8px; }
+  .hero .amt small { font-size:18px; color:#94a3b8; }
+  .hero .uid { color:#60a5fa; font-size:13px; margin-top:8px; font-weight:700; }
+
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 16px 16px; }
+  .stat { background:linear-gradient(145deg,#141a2e,#0a0a1e); border:1px solid rgba(255,255,255,.1); border-radius:20px; padding:16px; box-shadow:0 12px 30px rgba(0,0,0,.7); text-align:center; }
+  .stat .ico { font-size:28px; }
+  .stat .val { font-size:22px; font-weight:900; color:#fbbf24; margin-top:6px; }
+  .stat .lbl { color:#94a3b8; font-size:11px; text-transform:uppercase; margin-top:4px; font-weight:700; }
+
+  .sec-title { margin:22px 18px 12px; font-size:15px; font-weight:900; display:flex; align-items:center; gap:8px; }
+  .sec-title::before { content:''; width:4px; height:18px; background:linear-gradient(#10b981,#fbbf24); border-radius:4px; }
+
+  .actions { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 16px; }
+  .act { padding:20px; border-radius:20px; font-weight:900; font-size:15px; cursor:pointer; border:none; box-shadow:0 12px 30px rgba(0,0,0,.6); transition:transform .15s; }
+  .act:active { transform:scale(.96); }
+  .act.dep { background:linear-gradient(145deg,#10b981,#059669); color:#001a0f; }
+  .act.hist { background:linear-gradient(145deg,#3b82f6,#2563eb); color:#fff; }
+  .act.sup { background:linear-gradient(145deg,#8b5cf6,#7c3aed); color:#fff; }
+  .act.dep2 { background:linear-gradient(145deg,#fbbf24,#f59e0b); color:#1a0f00; }
+  .act .ic { font-size:32px; display:block; margin-bottom:6px; }
+
+  .tx-list { margin:0 16px; }
+  .tx-item { display:flex; justify-content:space-between; align-items:center; padding:14px; background:linear-gradient(145deg,#141a2e,#0a0a1e); border-radius:16px; margin-bottom:10px; border:1px solid rgba(255,255,255,.08); }
+  .tx-item .l { font-size:13px; font-weight:800; }
+  .tx-item .s { color:#94a3b8; font-size:11px; margin-top:3px; }
+  .tx-item .r { text-align:right; }
+  .tx-item .a { font-weight:900; font-size:14px; color:#10b981; }
+  .tx-item .badge { display:inline-block; font-size:10px; font-weight:800; padding:2px 8px; border-radius:10px; margin-top:3px; }
+  .badge.pending { background:rgba(251,191,36,.15); color:#fbbf24; border:1px solid rgba(251,191,36,.35); }
+  .badge.approved { background:rgba(16,185,129,.15); color:#10b981; border:1px solid rgba(16,185,129,.35); }
+  .badge.rejected { background:rgba(239,68,68,.15); color:#ef4444; border:1px solid rgba(239,68,68,.35); }
+  .empty { color:#64748b; text-align:center; padding:20px; font-size:13px; }
+
+  .page-header { padding:20px; display:flex; align-items:center; gap:12px; }
+  .page-header .back { width:42px; height:42px; border-radius:14px; background:linear-gradient(145deg,#1a1a2e,#0a0a16); border:1px solid rgba(255,255,255,.12); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:18px; }
+  .page-header h2 { font-size:20px; font-weight:900; }
+
+  .field { margin:0 16px 14px; }
+  .field label { color:#94a3b8; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:8px; }
+  .field input, .field select, .field textarea { width:100%; background:linear-gradient(145deg,#0a0a1e,#050510); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:18px; color:#fff; font-size:16px; font-weight:700; outline:none; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color:#10b981; }
+  .field .note { color:#94a3b8; font-size:11px; margin-top:8px; text-align:center; }
+
+  .btn { width:calc(100% - 32px); margin:18px 16px; border:none; padding:19px; border-radius:18px; font-size:16px; font-weight:900; cursor:pointer; background:linear-gradient(145deg,#10b981,#059669); color:#001a0f; box-shadow:0 14px 34px rgba(16,185,129,.45); }
+  .btn.purple { background:linear-gradient(145deg,#8b5cf6,#7c3aed); color:#fff; }
+
+  .agent-card { display:flex; align-items:center; gap:14px; background:linear-gradient(145deg,#141a2e,#0a0a1e); border:1px solid rgba(255,255,255,.1); border-radius:20px; padding:16px; margin:0 16px 12px; cursor:pointer; box-shadow:0 12px 28px rgba(0,0,0,.65); transition:transform .15s; }
+  .agent-card:active { transform:scale(.97); }
+  .agent-card .av { width:50px; height:50px; border-radius:50%; background:linear-gradient(145deg,#10b981,#059669); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:19px; color:#001a0f; }
+  .agent-card .nm { flex:1; font-weight:900; font-size:15px; }
+  .agent-card .sub { color:#94a3b8; font-size:11px; margin-top:3px; }
+  .agent-card .arrow { color:#10b981; font-size:20px; }
+
+  .nav { position:fixed; bottom:12px; left:12px; right:12px; max-width:500px; margin:0 auto; height:74px; background:rgba(12,12,22,.94); backdrop-filter:blur(22px); border-radius:26px; border:1px solid rgba(255,255,255,.1); display:flex; justify-content:space-around; align-items:center; box-shadow:0 18px 44px rgba(0,0,0,.85); z-index:100; }
+  .nv { display:flex; flex-direction:column; align-items:center; gap:4px; color:#64748b; font-size:10px; font-weight:800; cursor:pointer; padding:10px 12px; border-radius:16px; transition:all .25s; }
+  .nv .ni { font-size:22px; }
+  .nv.active { color:#10b981; background:linear-gradient(145deg,rgba(16,185,129,.18),rgba(16,185,129,.05)); }
+
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.75); display:none; align-items:center; justify-content:center; z-index:999; padding:24px; }
+  .modal-bg.show { display:flex; }
+  .modal { background:linear-gradient(145deg,#1a1a2e,#0a0a16); border:1px solid rgba(255,255,255,.15); border-radius:22px; padding:24px; max-width:320px; width:100%; text-align:center; }
+  .modal p { font-size:14px; line-height:1.5; margin-bottom:18px; white-space:pre-line; }
+  .modal button { background:linear-gradient(145deg,#10b981,#059669); border:none; color:#001a0f; padding:13px 28px; border-radius:14px; font-weight:900; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="topbar">
+  <div class="logo">🎰 ENBLABET</div>
+  <div class="bal-btn" onclick="showTab('home')">
+    <span>💰</span><span class="b" id="balTop">0</span>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="tab active">
+  <div class="hero">
+    <div class="lbl">Your Balance</div>
+    <div class="amt" id="heroBal">0<small> ETB</small></div>
+    <div class="uid" id="heroUid">User ID: EN000000</div>
+  </div>
+  <div class="grid">
+    <div class="stat"><div class="ico">📥</div><div class="val" id="statDep">0</div><div class="lbl">Deposits</div></div>
+    <div class="stat"><div class="ico">🎮</div><div class="val" id="statGames">0</div><div class="lbl">Games</div></div>
+  </div>
+  <div class="sec-title">🎯 ተግባራት</div>
+  <div class="actions">
+    <button class="act dep" onclick="showTab('deposit')"><span class="ic">💵</span>Deposit</button>
+    <button class="act hist" onclick="showTab('history')"><span class="ic">📜</span>History</button>
+    <button class="act sup" onclick="showTab('support')"><span class="ic">📩</span>Support</button>
+    <button class="act dep2" onclick="showTab('game')"><span class="ic">🎮</span>Play</button>
+  </div>
+</div>
+
+<!-- DEPOSIT -->
+<div id="deposit" class="tab">
+  <div class="page-header">
+    <div class="back" onclick="showTab('home')">←</div>
+    <h2>💵 Deposit</h2>
+  </div>
+  <div class="field">
+    <label>Amount (ETB) — 50 to 15,000</label>
+    <input type="number" id="depAmt" placeholder="100" min="50" max="15000">
+    <div class="note">💰 ዝቅተኛ 50 ETB · ከፍተኛ 15,000 ETB</div>
+  </div>
+  <div class="field">
+    <label>Payment Method</label>
+    <select id="depMethod">
+      <option>Telebirr</option>
+      <option>CBE</option>
+    </select>
+  </div>
+  <div class="sec-title">👨‍💼 Agent ይምረጡ</div>
+  <div id="agentList"></div>
+</div>
+
+<!-- HISTORY -->
+<div id="history" class="tab">
+  <div class="page-header">
+    <div class="back" onclick="showTab('home')">←</div>
+    <h2>📜 Transaction History</h2>
+  </div>
+  <div class="tx-list" id="txList"><div class="empty">እስካሁን ምንም ግብይት የለም</div></div>
+</div>
+
+<!-- SUPPORT -->
+<div id="support" class="tab">
+  <div class="page-header">
+    <div class="back" onclick="showTab('home')">←</div>
+    <h2>📩 Support</h2>
+  </div>
+  <div class="field">
+    <label>መልእክት</label>
+    <textarea id="supMsg" rows="4" placeholder="ጥያቄዎን ይጻፉ..."></textarea>
+  </div>
+  <button class="btn purple" onclick="sendSupport()">📤 መልእክት ላክ</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="tab">
+  <div class="page-header">
+    <div class="back" onclick="showTab('home')">←</div>
+    <h2>🎮 Games</h2>
+  </div>
+  <div style="text-align:center; padding:40px 20px; color:#94a3b8;">
+    <div style="font-size:64px;">🎮</div>
+    <div style="margin-top:20px; font-size:18px; font-weight:900; color:#fbbf24;">ጨዋታዎች በቅርቡ!</div>
+    <div style="margin-top:8px;">6 ጨዋታዎች ይጨመራሉ</div>
+    <div style="margin-top:6px; font-size:12px;">Aviator · Dice · Coin · Slot · Lucky · Crash</div>
+  </div>
+</div>
+
+</div>
+
+<div class="nav">
+  <div class="nv active" onclick="showTab('home', this)" id="navHome"><div class="ni">🏠</div>Home</div>
+  <div class="nv" onclick="showTab('deposit', this)" id="navDep"><div class="ni">💵</div>Deposit</div>
+  <div class="nv" onclick="showTab('history', this)" id="navHist"><div class="ni">📜</div>History</div>
+  <div class="nv" onclick="showTab('support', this)" id="navSup"><div class="ni">📩</div>Support</div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal"><p id="modalText"></p><button onclick="closeModal()">OK</button></div>
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+try { tg.expand(); tg.ready(); } catch(e) {}
+
+const API_URL = "https://enblabet-v2-production.up.railway.app";
+let user = null;
+let agents = [];
+
+function notify(msg) {
+  try { if (tg && tg.showAlert) { tg.showAlert(msg); return; } } catch(e) {}
+  document.getElementById('modalText').textContent = msg;
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
+
+async function api(path, method="GET", body=null) {
+  try {
+    const opts = { method, headers: {"Content-Type":"application/json"} };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(API_URL + path, opts);
+    return await res.json();
+  } catch(e) { console.log("API error:", e); return null; }
+}
+
+async function loadUser() {
+  const tgId = tg.initDataUnsafe?.user?.id || 0;
+  if (!tgId) return;
+  const reg = await api("/api/register", "POST", {
+    tg_id: tgId,
+    username: tg.initDataUnsafe?.user?.username || "",
+    first_name: tg.initDataUnsafe?.user?.first_name || "User"
+  });
+  user = await api(`/api/user/${tgId}`);
+  if (!user) return;
+  updateUI();
+  loadAgents();
+  loadHistory();
+}
+
+async function loadAgents() {
+  const list = await api("/api/agents");
+  if (list && Array.isArray(list)) agents = list;
+  const el = document.getElementById('agentList');
+  el.innerHTML = agents.map(a => `
+    <div class="agent-card" onclick="depositToAgent(${a.tg_id}, '${a.username}')">
+      <div class="av">${a.username[0].toUpperCase()}</div>
+      <div><div class="nm">@${a.username}</div><div class="sub">Agent ID: ${a.tg_id}</div></div>
+      <div class="arrow">→</div>
+    </div>
+  `).join('');
+}
+
+function updateUI() {
+  if (!user) return;
+  document.getElementById('balTop').textContent = user.balance.toFixed(2) + " ETB";
+  document.getElementById('heroBal').innerHTML = user.balance.toFixed(2) + '<small> ETB</small>';
+  document.getElementById('heroUid').textContent = "User ID: " + user.user_id;
+  document.getElementById('statDep').textContent = (user.total_deposits || 0).toFixed(2);
+}
+
+async function loadHistory() {
+  if (!user) return;
+  const txs = await api(`/api/user/${user.tg_id}/deposits`);
+  if (!txs || !Array.isArray(txs)) return;
+  const el = document.getElementById('txList');
+  if (txs.length === 0) {
+    el.innerHTML = '<div class="empty">እስካሁን ምንም ግብይት የለም</div>';
+    return;
+  }
+  el.innerHTML = txs.map(t => `
+    <div class="tx-item">
+      <div>
+        <div class="l">💵 Deposit</div>
+        <div class="s">${t.method} · ${t.ref}</div>
+      </div>
+      <div class="r">
+        <div class="a">${t.amount.toFixed(2)} ETB</div>
+        <div class="badge ${t.status}">${t.status}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nv').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else {
+    const map = {home:'navHome', deposit:'navDep', history:'navHist', support:'navSup'};
+    if (map[id]) document.getElementById(map[id]).classList.add('active');
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function depositToAgent(agentId, agentUsername) {
+  const amt = parseFloat(document.getElementById('depAmt').value);
+  const method = document.getElementById('depMethod').value;
+  if (!amt || amt < 50) { notify("❌ ቢያንስ 50 ETB"); return; }
+  if (amt > 15000) { notify("❌ ከፍተኛው 15,000 ETB"); return; }
+  const result = await api("/api/deposit", "POST", {
+    tg_id: user.tg_id, amount: amt, method,
+    agent_tg_id: agentId, agent_username: agentUsername
+  });
+  if (result && result.ref) {
+    notify(`✅ Deposit ጥያቄ ተልኳል!\n\n💰 ${amt} ETB\n👤 Agent: @${agentUsername}\n🔖 Ref: ${result.ref}\n\nAgent ሲያረጋግጥ ብር ይጨመራል።`);
+    document.getElementById('depAmt').value = "";
+    loadHistory();
+  } else {
+    notify("❌ " + (result?.error || "ስህተት"));
+  }
+}
+
+async function sendSupport() {
+  const msg = document.getElementById('supMsg').value;
+  if (!msg) { notify("❌ መልእክት ሙላ"); return; }
+  await api("/api/support/send", "POST", { user_tg_id: user.tg_id, message: msg });
+  notify("✅ መልእክትዎ ተልኳል!");
+  document.getElementById('supMsg').value = "";
+}
+
+loadUser();
+</script>
+</body>
+</html>
